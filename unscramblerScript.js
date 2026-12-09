@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
-import { getDatabase, ref, get, set, child, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
+import { getDatabase, ref, get, set, child, query, orderByChild, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -50,7 +50,6 @@ document.getElementById("playerNameInput").addEventListener("keydown", function(
 function start() {
     if (guessed == true) {
         guessed = false;
-        displayHighScores();
 
         document.getElementById("startButton").innerText = "New round";
         document.getElementById("guess").value = "";
@@ -164,19 +163,61 @@ async function loadPlayerData(playerName) {
         console.error(error);
     }
 }
-displayHighScores();
+const topScoresQuery = query(ref(db, "scores"), orderByChild("score"), limitToLast(10));
+const leaderboard = document.getElementById("scoreTable");
 
-function displayHighScores() {
-    const scores = getHighScores();
-    const leaderboard = document.getElementById("scoreTable");
-}
+onValue(topScoresQuery, function(snapshot) {
+    const scores = snapshot.exists()
+        ? Object.entries(snapshot.val())
+            .map(function(entry) {
+                return { player: entry[0], score: entry[1]?.score };
+            })
+            .filter(function(entry) {
+                return typeof entry.score === "number" && Number.isFinite(entry.score);
+            })
+            .sort(function(a, b) {
+                return b.score - a.score || a.player.localeCompare(b.player);
+            })
+        : [];
 
-async function getHighScores() {
-    const topScoresQuery = query(ref(db, 'scores'), orderByChild('score'), limitToLast(10));
-    const snapshot = await get(topScoresQuery);
-    let topScores
-    if (snapshot.exists()) {
-        topScores = Object.entries(snapshot.val())
-        .sort((a, b) => b[1].score - a[1].score); 
+    leaderboard.replaceChildren();
+    leaderboard.setAttribute("aria-busy", "false");
+
+    if (scores.length === 0) {
+        showLeaderboardMessage("No scores yet. Play a round to claim the top spot.");
+        return;
     }
+
+    scores.forEach(function(entry, index) {
+        const row = document.createElement("li");
+        const rank = document.createElement("span");
+        const player = document.createElement("span");
+        const points = document.createElement("strong");
+
+        row.className = "leaderboard-row";
+        if (entry.player === name) {
+            row.classList.add("is-you");
+        }
+
+        rank.className = "leaderboard-rank";
+        rank.textContent = String(index + 1).padStart(2, "0");
+        player.className = "leaderboard-player";
+        player.textContent = entry.player;
+        points.className = "leaderboard-score";
+        points.textContent = String(entry.score);
+
+        row.append(rank, player, points);
+        leaderboard.append(row);
+    });
+}, function(error) {
+    console.error("Unable to load leaderboard:", error);
+    leaderboard.setAttribute("aria-busy", "false");
+    showLeaderboardMessage("Leaderboard is unavailable right now.");
+});
+
+function showLeaderboardMessage(message) {
+    const row = document.createElement("li");
+    row.className = "leaderboard-message";
+    row.textContent = message;
+    leaderboard.replaceChildren(row);
 }

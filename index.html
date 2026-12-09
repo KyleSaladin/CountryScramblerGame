@@ -56,6 +56,19 @@
                 <p id="correctAnswer" class="answer-result"></p>
             </form>
         </section>
+
+        <section class="leaderboard-card" aria-labelledby="leaderboardTitle">
+            <header class="leaderboard-header">
+                <div>
+                    <p class="eyebrow">Global standings</p>
+                    <h2 id="leaderboardTitle">Leaderboard</h2>
+                </div>
+                <span class="live-indicator"><span aria-hidden="true"></span> Live</span>
+            </header>
+            <ol id="scoreTable" class="leaderboard-list" aria-live="polite" aria-busy="true">
+                <li class="leaderboard-message">Loading scores...</li>
+            </ol>
+        </section>
     </main>
 
     <script type="module" src="unscramblerScript.js"></script>
