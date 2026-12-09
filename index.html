@@ -1,38 +1,62 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07120f" />
     <link rel="stylesheet" href="style.css">
-
     <title>Country Scrambler Game</title>
 </head>
 <body>
-    <div id="namePopup" class="popup">
+    <div id="namePopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
         <div class="popup-content">
-            <p>Enter your name: </p>
-            <input type="text" id="playerNameInput" placeholder="Your Name..." />
-            <button id="submitName">Submit</button>
+            <div class="popup-icon" aria-hidden="true">🌍</div>
+            <p class="eyebrow">Ready to explore?</p>
+            <h2 id="welcomeTitle">Welcome, traveler</h2>
+            <label for="playerNameInput">Enter your name</label>
+            <input type="text" id="playerNameInput" placeholder="Your name" autocomplete="name" maxlength="24" />
+            <button id="submitName" type="button">Start playing</button>
         </div>
     </div>
 
-    <h1>Country Unscrambler Game</h1>
-    <p>Enter Your Unscrambled Guess of the Word</p>
-    <br />
-    <button id="startButton">Start</button>
+    <main class="game-shell">
+        <header class="game-header">
+            <div>
+                <p class="eyebrow">World Edition</p>
+                <h1>Country Scrambler</h1>
+            </div>
+            <div class="score-chip">
+                <span>Best</span>
+                <strong id="highScore">0</strong>
+            </div>
+        </header>
 
-    <br /><br /><br />
-    <p2 id="myScore">Score: 0</p2>
-    <br /><br />
-    <p1 id="scrambledString"></p1>
-    <br />
-    <input id="guess" />
-    <br />
-    <p3 id="correctAnswer"></p3>
-    <br /><br />
-    <button id="submitButton">Submit</button>
-    <br /><br />
+        <section class="game-card" aria-live="polite">
+            <div class="stats-row">
+                <div class="stat">
+                    <span>Score</span>
+                    <strong id="myScore">0</strong>
+                </div>
+                <button id="startButton" class="primary-button" type="button">
+                    Start game
+                </button>
+            </div>
 
-    <p4 id="highScore">High Score: 0</p4>
+            <div class="word-area">
+                <p class="word-label">Unscramble this country</p>
+                <p id="scrambledString" class="scrambled-word">Ready?</p>
+            </div>
 
+            <form id="guessForm" class="guess-area" autocomplete="off">
+                <label for="guess">Your answer</label>
+                <div class="guess-row">
+                    <input id="guess" type="text" placeholder="Type a country..." disabled />
+                    <button id="submitButton" type="submit" disabled>Check</button>
+                </div>
+                <p id="correctAnswer" class="answer-result"></p>
+            </form>
+        </section>
+    </main>
 
     <script type="module" src="unscramblerScript.js"></script>
 </body>

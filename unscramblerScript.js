@@ -35,29 +35,30 @@ let guessed = true;
 let highScore = 0;
 let name = "default";
 
-document.addEventListener("keydown", function(event) {
-    if (event.key === 'Enter') {
-        if (guessed) {
-            start();
-        }
-        else {
-            onSubmit();
-        }
-    }
-})
-
 document.getElementById("submitName").addEventListener("click", scoreName);
 document.getElementById("startButton").addEventListener("click", start);
-document.getElementById("submitButton").addEventListener("click", onSubmit);
+document.getElementById("guessForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+    onSubmit();
+});
+document.getElementById("playerNameInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        scoreName();
+    }
+});
 
 function start() {
     if (guessed == true) {
         guessed = false;
         displayHighScores();
 
-        document.getElementById("startButton").innerText = "Next";
-        document.getElementById("guess").value = ""
+        document.getElementById("startButton").innerText = "New round";
+        document.getElementById("guess").value = "";
+        document.getElementById("guess").disabled = false;
+        document.getElementById("submitButton").disabled = false;
         document.getElementById("correctAnswer").innerText = "";
+        document.getElementById("correctAnswer").className = "answer-result";
+        document.getElementById("guess").focus();
 
         playGame();
     }
@@ -92,29 +93,46 @@ function scrambleWord(word) {
         scrambled = scrambled.slice(0, rand) + word[i] + scrambled.slice(rand)
     }
 
+    if (scrambled === word && word.length > 1) {
+        scrambled = scrambled.slice(1) + scrambled[0];
+    }
+
     return scrambled;
 }
 
 function onSubmit() {
     if (guessed == true) { return; }
 
-    let guess = document.getElementById("guess").value;
+    let guess = document.getElementById("guess").value.trim();
     guess = guess.toLowerCase();
+    const result = document.getElementById("correctAnswer");
     if (guess === word) {
         score++
+        result.innerText = "Correct — " + word;
+        result.className = "answer-result correct";
+        if (score > highScore) {
+            highScore = score;
+            set(ref(db, 'scores/' + name), { score: highScore });
+            document.getElementById("highScore").innerText = highScore;
+        }
     } else {
         if (score > highScore) {
             set(ref(db, 'scores/' + name), { score: score });
             highScore = score;
-            document.getElementById("highScore").innerText = "High Score: " + highScore;
+            document.getElementById("highScore").innerText = highScore;
         }
         score = 0;
+        result.innerText = "Not quite — the answer was " + word;
+        result.className = "answer-result incorrect";
     }
 
     guessed = true;
 
-    document.getElementById("correctAnswer").innerText = word;
-    document.getElementById("myScore").innerText = "Score: " + score;
+    document.getElementById("myScore").innerText = score;
+    document.getElementById("guess").disabled = true;
+    document.getElementById("submitButton").disabled = true;
+    document.getElementById("startButton").innerText = "Next country";
+    document.getElementById("startButton").focus();
 }
 function saveDict(data) {
     dictionary = data;
@@ -137,7 +155,7 @@ async function loadPlayerData(playerName) {
 
         if (snapshot.exists()) {
             highScore = snapshot.val();
-            document.getElementById("highScore").innerText = "High Score: " + highScore;
+            document.getElementById("highScore").innerText = highScore;
             console.log(highScore);
         } else {
             await set(ref(db, 'scores/' + playerName), { score: 0 });
