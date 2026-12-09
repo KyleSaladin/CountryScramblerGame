@@ -9,6 +9,7 @@ import { getDatabase, ref, get, set, child, query, orderByChild, limitToLast, on
 const firebaseConfig = {
     apiKey: "AIzaSyBQJeeGGiBvlsSpoM896Ue_aYbBc-ax0gk",
     authDomain: "countryscramblergame.firebaseapp.com",
+    databaseURL: "https://countryscramblergame-default-rtdb.firebaseio.com",
     projectId: "countryscramblergame",
     storageBucket: "countryscramblergame.firebasestorage.app",
     messagingSenderId: "392145826225",
